@@ -1,0 +1,106 @@
+# Claude Code Skills BR
+
+Sistema completo para o [Claude Code](https://claude.com/claude-code) em português: skills, agents, hooks, regras, memória de projeto e segurança de configuração, feitos para a realidade de quem programa no Brasil.
+
+O ecossistema de skills é quase todo em inglês e pensado para outra realidade. Aqui tem bot de WhatsApp, Pix, loja virtual brasileira e o resto do dia a dia, junto das skills que todo mundo procura: design sem cara de IA, texto humano, copy que vende, pesquisa verificada, depuração e testes. Tudo original, testado e aberto para a comunidade contribuir.
+
+[English version](README.en.md)
+
+## Como instalar
+
+### Como plugin, tudo de uma vez
+
+```
+/plugin marketplace add Sal-zinho/claude-code-skills-br
+/plugin install claude-code-skills-br@skills-br
+```
+
+Instala skills, agents e o hook de proteção contra comando destrutivo.
+
+### Pelo instalador de skills
+
+```bash
+npx skills add Sal-zinho/claude-code-skills-br
+```
+
+### Manual, só o que você quer
+
+```bash
+git clone https://github.com/Sal-zinho/claude-code-skills-br.git
+cd claude-code-skills-br
+node scripts/instalar.js --listar
+node scripts/instalar.js whatsapp-baileys-bot pix-checkout
+node scripts/instalar.js --tudo --regras
+```
+
+Use `--projeto` para instalar em `./.claude` em vez de `~/.claude`. Depois reinicie o Claude Code e peça normalmente, em português: a skill certa é acionada pela descrição.
+
+## Skills
+
+### Brasil e negócio
+
+| Skill | Para quê |
+|---|---|
+| [whatsapp-baileys-bot](skills/whatsapp-baileys-bot/SKILL.md) | Bot de WhatsApp com Baileys: pareamento, sessão, comandos, figurinhas e reconexão |
+| [pix-checkout](skills/pix-checkout/SKILL.md) | Checkout Pix direto, com gerador de payload incluído |
+| [loja-virtual-br](skills/loja-virtual-br/SKILL.md) | Loja virtual brasileira com catálogo, checkout e entrega digital |
+| [copy-que-vende](skills/copy-que-vende/SKILL.md) | Copy de venda para página, anúncio, loja e WhatsApp |
+
+### Construir e corrigir
+
+| Skill | Para quê |
+|---|---|
+| [design-sem-cara-de-ia](skills/design-sem-cara-de-ia/SKILL.md) | Interface sem cara de template gerado por IA |
+| [depuracao-sistematica](skills/depuracao-sistematica/SKILL.md) | Achar a causa do bug antes de corrigir |
+| [testes-que-importam](skills/testes-que-importam/SKILL.md) | Testes que pegam bug de verdade |
+| [supabase-rls](skills/supabase-rls/SKILL.md) | Supabase com Row Level Security do jeito certo |
+| [sql-e-dados](skills/sql-e-dados/SKILL.md) | Modelagem, consulta e migração sem dor |
+| [deploy-vercel](skills/deploy-vercel/SKILL.md) | Deploy na Vercel sem armadilha |
+| [debug-windows](skills/debug-windows/SKILL.md) | PowerShell, encoding, PATH e os clássicos do Windows |
+
+### Escrever, pesquisar e produzir
+
+| Skill | Para quê |
+|---|---|
+| [texto-humano](skills/texto-humano/SKILL.md) | Tirar a cara de IA do texto, mantendo a sua voz |
+| [pesquisa-na-internet](skills/pesquisa-na-internet/SKILL.md) | Pesquisa com fonte verificada e número exato |
+| [video-tiktok](skills/video-tiktok/SKILL.md) | Vídeo vertical com narração em português e legendas |
+| [commit-ptbr](skills/commit-ptbr/SKILL.md) | Commit e PR em português |
+| [readme-ptbr](skills/readme-ptbr/SKILL.md) | README que funciona e atrai contribuidor |
+
+### Meta
+
+| Skill | Para quê |
+|---|---|
+| [criar-skill](skills/criar-skill/SKILL.md) | Criar skill nova no padrão oficial, com descrição que aciona certo |
+| [economia-de-contexto](skills/economia-de-contexto/SKILL.md) | Gastar menos contexto e token sem perder qualidade |
+
+## Agents
+
+| Agent | Para quê |
+|---|---|
+| [planejador](agents/planejador.md) | Plano executável antes de tarefa grande |
+| [revisor-de-codigo](agents/revisor-de-codigo.md) | Revisão focada em bug real |
+| [revisor-de-seguranca](agents/revisor-de-seguranca.md) | Vazamento de segredo, auth e RLS antes de publicar |
+
+## Sistema
+
+- **Regras** em [`rules/`](rules/comum.md): padrões sempre ativos, comum mais TypeScript e Python. Instale só o que usa.
+- **Memória de projeto** em [`memory/`](memory/README.md): decisões, aprendizados e estado em Markdown versionado, para a sessão seguinte não começar do zero.
+- **Hooks** em [`hooks/`](hooks/README.md): proteção contra comando destrutivo, lint ao editar e aviso ao terminar.
+- **Segurança** em [`security/`](security/README.md): varredura da sua configuração procurando segredo exposto e hook perigoso.
+- **Templates** em [`templates/`](templates/SKILL.template.md): skill nova e `CLAUDE.md` de projeto prontos para copiar.
+
+O ciclo que o sistema incentiva: planejar, testar, implementar, revisar, verificar, lembrar e melhorar. Cada peça funciona sozinha; juntas, viram o jeito padrão de trabalhar.
+
+## Contribuir
+
+Este repo cresce com a comunidade. Se você resolveu um problema que outros brasileiros também têm, transforme em skill e mande um PR. A skill [criar-skill](skills/criar-skill/SKILL.md) guia o processo no padrão deste repo.
+
+Passo a passo em [CONTRIBUTING.md](CONTRIBUTING.md). Issues marcadas como `good first issue` são o melhor ponto de partida.
+
+Regras curtas: conteúdo original, testado de verdade, em português, sem segredo nenhum.
+
+## Licença
+
+[MIT](LICENSE). Use, copie e adapte.
