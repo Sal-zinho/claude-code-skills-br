@@ -1,81 +1,127 @@
 #!/usr/bin/env node
-// Instalador manual da coleção, para quem prefere copiar os arquivos em vez
-// de usar o plugin. Sem dependências, funciona no Windows, Linux e macOS.
-//
-// Uso:
-//   node scripts/instalar.js --listar
-//   node scripts/instalar.js whatsapp-baileys-bot pix-checkout
-//   node scripts/instalar.js --tudo
-//   node scripts/instalar.js --projeto --tudo     instala em ./.claude
-//   node scripts/instalar.js --regras             copia também as regras
+// Instalador manual e sem dependências da coleção.
+// Use --listar para ver as opções e as skills disponíveis.
 
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
 
 const raiz = path.join(__dirname, "..");
-const args = process.argv.slice(2);
-const noProjeto = args.includes("--projeto");
-const tudo = args.includes("--tudo");
-const comRegras = args.includes("--regras");
-const pedidos = args.filter((a) => !a.startsWith("--"));
-const destinoBase = noProjeto
-  ? path.join(process.cwd(), ".claude")
-  : path.join(os.homedir(), ".claude");
+const flags = new Set([
+  "--ajuda", "--help", "--listar", "--projeto", "--tudo",
+  "--agentes", "--regras", "--sobrescrever",
+]);
 
-function listar(pasta) {
+function listar(pasta, diretorios) {
+  return fs.readdirSync(path.join(raiz, pasta), { withFileTypes: true })
+    .filter((item) => diretorios ? item.isDirectory() : item.isFile() && item.name.endsWith(".md"))
+    .map((item) => item.name)
+    .sort();
+}
+
+function ajuda() {
+  console.log([
+    "",
+    "Uso: node scripts/instalar.js [skill ...] [opções]",
+    "  --listar        lista as skills disponíveis sem instalar",
+    "  --tudo          seleciona todas as skills",
+    "  --agentes       instala os agentes do pacote",
+    "  --regras        instala as regras do pacote",
+    "  --projeto       usa ./.claude em vez de ~/.claude",
+    "  --sobrescrever  permite atualizar arquivos existentes",
+  ].join("\n"));
+}
+
+function existe(destino) {
   try {
-    return fs
-      .readdirSync(path.join(raiz, pasta), { withFileTypes: true })
-      .filter((i) => i.isDirectory())
-      .map((i) => i.name)
-      .sort();
-  } catch {
-    return [];
+    fs.lstatSync(destino);
+    return true;
+  } catch (erro) {
+    if (erro.code === "ENOENT") return false;
+    throw erro;
   }
 }
 
-const skills = listar("skills");
+function executar(args) {
+  const desconhecidas = args.filter((arg) => arg.startsWith("-") && !flags.has(arg));
+  if (desconhecidas.length) {
+    throw new Error("Opção desconhecida: " + desconhecidas.join(", ") + ". Use --listar.");
+  }
 
-if (args.includes("--listar") || (pedidos.length === 0 && !tudo)) {
-  console.log("Skills disponíveis:\n  " + skills.join("\n  "));
-  console.log("\nInstale com: node scripts/instalar.js <skill> [...] ou --tudo");
-  process.exit(0);
-}
+  const pedidos = [...new Set(args.filter((arg) => !arg.startsWith("-")))];
+  const tudo = args.includes("--tudo");
+  const comAgentes = args.includes("--agentes");
+  const comRegras = args.includes("--regras");
+  const sobrescrever = args.includes("--sobrescrever");
 
-const escolhidas = tudo ? skills : pedidos;
-const invalidas = escolhidas.filter((s) => !skills.includes(s));
-if (invalidas.length > 0) {
-  console.error("Skill não encontrada: " + invalidas.join(", "));
-  console.error("Veja as opções com --listar");
-  process.exit(1);
-}
+  if (args.includes("--ajuda") || args.includes("--help")) {
+    ajuda();
+    return;
+  }
 
-for (const skill of escolhidas) {
-  const destino = path.join(destinoBase, "skills", skill);
-  fs.cpSync(path.join(raiz, "skills", skill), destino, { recursive: true });
-  console.log("skill instalada: " + skill);
-}
+  if (args.includes("--listar") || (!pedidos.length && !tudo && !comAgentes && !comRegras)) {
+    console.log("Skills disponíveis:\n  " + listar("skills", true).join("\n  "));
+    ajuda();
+    return;
+  }
 
-const agents = fs
-  .readdirSync(path.join(raiz, "agents"))
-  .filter((f) => f.endsWith(".md"));
-for (const agent of agents) {
-  const destino = path.join(destinoBase, "agents", agent);
-  fs.mkdirSync(path.dirname(destino), { recursive: true });
-  fs.copyFileSync(path.join(raiz, "agents", agent), destino);
-  console.log("agent instalado: " + agent.replace(/\.md$/, ""));
-}
+  const skills = tudo || pedidos.length ? listar("skills", true) : [];
+  const invalidas = pedidos.filter((skill) => !skills.includes(skill));
+  if (invalidas.length) {
+    throw new Error("Skill não encontrada: " + invalidas.join(", ") + ". Use --listar.");
+  }
 
-if (comRegras) {
-  for (const regra of fs.readdirSync(path.join(raiz, "rules"))) {
-    if (!regra.endsWith(".md")) continue;
-    const destino = path.join(destinoBase, "rules", regra);
+  const escolhidas = tudo ? skills : pedidos;
+  const agentes = comAgentes ? listar("agents", false) : [];
+  const regras = comRegras ? listar("rules", false) : [];
+  const destinoBase = path.join(args.includes("--projeto") ? process.cwd() : os.homedir(), ".claude");
+
+  let instalados = 0;
+  let preservados = 0;
+
+  function copiar(pasta, nome, tipo, diretorio) {
+    const origem = path.join(raiz, pasta, nome);
+    const destino = path.join(destinoBase, pasta, nome);
+    const preservar = () => {
+      preservados++;
+      console.log("preservado (já existe): " + destino);
+    };
+
+    if (!sobrescrever && existe(destino)) {
+      preservar();
+      return;
+    }
+
     fs.mkdirSync(path.dirname(destino), { recursive: true });
-    fs.copyFileSync(path.join(raiz, "rules", regra), destino);
-    console.log("regra instalada: " + regra.replace(/\.md$/, ""));
+    try {
+      if (diretorio) {
+        fs.cpSync(origem, destino, { recursive: true, force: sobrescrever, errorOnExist: !sobrescrever });
+      } else {
+        fs.copyFileSync(origem, destino, sobrescrever ? 0 : fs.constants.COPYFILE_EXCL);
+      }
+    } catch (erro) {
+      if (!sobrescrever && (erro.code === "EEXIST" || erro.code === "ERR_FS_CP_EEXIST")) {
+        preservar();
+        return;
+      }
+      throw erro;
+    }
+    instalados++;
+    console.log(tipo + ": " + destino);
   }
+
+  for (const skill of escolhidas) copiar("skills", skill, "skill instalada", true);
+  for (const agente of agentes) copiar("agents", agente, "agente instalado", false);
+  for (const regra of regras) copiar("rules", regra, "regra instalada", false);
+
+  console.log("\nDestino: " + destinoBase);
+  console.log(instalados + " instalado(s), " + preservados + " preservado(s).");
+  if (instalados) console.log("Reinicie o Claude Code para carregar.");
 }
 
-console.log("\nDestino: " + destinoBase);
-console.log("Reinicie o Claude Code para carregar.");
+try {
+  executar(process.argv.slice(2));
+} catch (erro) {
+  console.error(erro.message);
+  process.exitCode = 1;
+}
