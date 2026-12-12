@@ -23,6 +23,15 @@ Skills: WhatsApp bot with Baileys, Pix checkout, Brazilian online store, Supabas
 
 Agents: code reviewer and security reviewer, both in Portuguese.
 
+### Development workflows
+
+- [contrato-de-integracao](skills/contrato-de-integracao/SKILL.md): verify API and webhook contracts and prevent duplicate side effects.
+- [diagnosticar-ci](skills/diagnosticar-ci/SKILL.md): isolate the first causal failure in a CI job.
+- [release-sem-surpresa](skills/release-sem-surpresa/SKILL.md): define release gates, rollout checks, and rollback.
+- [validar-fluxo-real](skills/validar-fluxo-real/SKILL.md): verify an actual user journey and confirm its lasting result.
+
+These four skills are written in Brazilian Portuguese and use the portable [Agent Skills format](https://agentskills.io/specification). See the [evaluation scenarios](docs/avaliacao-skills-dev.md).
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). There is a [skill template](templates/SKILL.template.md) ready to copy, and issues labeled `good first issue` are the best place to start.
