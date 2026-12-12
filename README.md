@@ -30,10 +30,14 @@ git clone https://github.com/Sal-zinho/claude-code-skills-br.git
 cd claude-code-skills-br
 node scripts/instalar.js --listar
 node scripts/instalar.js whatsapp-baileys-bot pix-checkout
-node scripts/instalar.js --tudo --regras
+node scripts/instalar.js --agentes
+node scripts/instalar.js --regras
+node scripts/instalar.js --tudo --agentes --regras
 ```
 
-Use `--projeto` para instalar em `./.claude` em vez de `~/.claude`. Depois reinicie o Claude Code e peça normalmente, em português: a skill certa é acionada pela descrição.
+Escolher uma skill instala só aquela skill. `--tudo` seleciona todas as skills; acrescente `--agentes` e `--regras` se quiser essas categorias também. As duas opções funcionam sozinhas.
+
+Use `--projeto` para instalar em `./.claude` em vez de `~/.claude`. Skills, agentes e regras que já existem no destino são pulados por padrão. Use `--sobrescrever` apenas quando quiser atualizar os itens selecionados. Depois reinicie o Claude Code e peça normalmente, em português: a skill certa é acionada pela descrição.
 
 ## Skills
 

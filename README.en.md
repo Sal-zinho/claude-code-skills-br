@@ -8,14 +8,18 @@ The skills ecosystem is almost entirely in English. This repo exists to change t
 
 ## Install
 
-Copy a skill folder into your Claude Code skills directory:
+Use the manual installer to select what to install:
 
 ```bash
 git clone https://github.com/Sal-zinho/claude-code-skills-br.git
-cp -r claude-code-skills-br/skills/whatsapp-baileys-bot ~/.claude/skills/
+cd claude-code-skills-br
+node scripts/instalar.js --listar
+node scripts/instalar.js whatsapp-baileys-bot
+node scripts/instalar.js --regras
+node scripts/instalar.js --tudo --agentes --regras
 ```
 
-Agents go in `~/.claude/agents/`. Hook examples live in [`hooks/`](hooks/README.md).
+`--tudo` selects all skills. Agents and rules are opt-in with `--agentes` and `--regras`, which can also be used on their own. `--projeto` uses `./.claude` instead of `~/.claude`. The installer skips existing skills, agents, and rules unless you pass `--sobrescrever`. Hook examples live in [`hooks/`](hooks/README.md).
 
 ## Catalog
 
