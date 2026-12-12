@@ -62,6 +62,17 @@ Use `--projeto` para instalar em `./.claude` em vez de `~/.claude`. Skills, agen
 | [deploy-vercel](skills/deploy-vercel/SKILL.md) | Deploy na Vercel sem armadilha |
 | [debug-windows](skills/debug-windows/SKILL.md) | PowerShell, encoding, PATH e os clássicos do Windows |
 
+### Validação, integrações e release
+
+| Skill | Para quê |
+|---|---|
+| [contrato-de-integracao](skills/contrato-de-integracao/SKILL.md) | Conectar API ou webhook com contrato, cenários de falha e proteção contra efeitos duplicados |
+| [diagnosticar-ci](skills/diagnosticar-ci/SKILL.md) | Achar o primeiro erro causal no pipeline e verificar a correção no commit certo |
+| [release-sem-surpresa](skills/release-sem-surpresa/SKILL.md) | Planejar critérios de lançamento, observação e rollback |
+| [validar-fluxo-real](skills/validar-fluxo-real/SKILL.md) | Verificar o que a pessoa realmente faz e confirmar o resultado depois de recarregar ou reabrir |
+
+As quatro são autônomas e usam o formato aberto [Agent Skills](https://agentskills.io/specification). Em outro agente compatível, instale só as pastas desejadas no local de skills que ele documenta. Veja os [cenários de avaliação](docs/avaliacao-skills-dev.md) para testar quando cada uma deve ou não entrar em ação.
+
 ### Escrever, pesquisar e produzir
 
 | Skill | Para quê |
